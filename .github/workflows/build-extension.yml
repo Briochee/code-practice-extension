@@ -1,0 +1,119 @@
+name: Build extension
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-extension.yml'
+      - '.vscodeignore'
+      - 'src/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig.json'
+      - 'eslint.config.mjs'
+      - 'README.md'
+      - 'CHANGELOG.md'
+      - 'LICENSE'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: extension-build-${{ github.ref }}
+  queue: max
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Determine package version
+        id: version
+        shell: bash
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          current="$(node -p 'require("./package.json").version')"
+          previous=
+          if git cat-file -e "$BEFORE_SHA:package.json" 2>/dev/null; then
+            previous="$(git show "$BEFORE_SHA:package.json" | node -p \
+              'JSON.parse(require("node:fs").readFileSync(0, "utf8")).version')"
+          fi
+
+          bumped=false
+          if [[ "$current" == "$previous" ]]; then
+            npm --ignore-scripts version patch --no-git-tag-version
+            current="$(node -p 'require("./package.json").version')"
+            bumped=true
+          fi
+          echo "version=$current" >> "$GITHUB_OUTPUT"
+          echo "bumped=$bumped" >> "$GITHUB_OUTPUT"
+
+      - name: Lint extension
+        run: npm run lint -- --max-warnings 0
+
+      - name: Build VSIX
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          npm exec --yes --package @vscode/vsce@3.3.2 -- vsce package \
+            --allow-missing-repository --no-dependencies \
+            --out "$RUNNER_TEMP/code-practice-$VERSION.vsix"
+
+      - name: Save automatic version bump
+        id: persist
+        if: steps.version.outputs.bumped == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          built_commit="$(git rev-parse HEAD)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- package.json package-lock.json
+          git commit -m "chore: bump extension version to $VERSION"
+          gh auth setup-git --hostname "${GITHUB_SERVER_URL#https://}"
+
+          if git push origin "HEAD:$GITHUB_REF"; then
+            exit 0
+          fi
+
+          git fetch --no-tags origin "$GITHUB_REF"
+          if [[ "$(git rev-parse FETCH_HEAD)" == "$built_commit" ]]; then
+            echo "::error::The branch rejected the automatic version commit. Check whether the Actions token can push to main."
+            exit 1
+          fi
+
+          # A newer extension push has its own build. A problem-only push can keep this build.
+          if ! git merge-base --is-ancestor "$built_commit" FETCH_HEAD || \
+            ! git diff --quiet "$built_commit" FETCH_HEAD -- \
+              .github/workflows/build-extension.yml .vscodeignore src/ package.json \
+              package-lock.json tsconfig.json eslint.config.mjs README.md CHANGELOG.md LICENSE; then
+            echo "superseded=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::A newer extension revision superseded this build."
+            exit 0
+          fi
+
+          git rebase FETCH_HEAD
+          git push origin "HEAD:$GITHUB_REF"
+
+      - name: Upload installable extension
+        if: steps.persist.outputs.superseded != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/code-practice-${{ steps.version.outputs.version }}.vsix
+          archive: false
+          if-no-files-found: error

@@ -1,71 +1,74 @@
-# code-practice README
+# Code Practice
 
-This is the README for your extension "code-practice". After writing up a brief description, we recommend including the following sections.
+Open coding problems from the **Practice** section of VS Code's Explorer. The extension opens the prompt and an editable Python or JavaScript starter. Your working solution is saved in local VS Code workspace storage.
 
-## Features
+## Install and use
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+1. In GitHub, open **Actions → Build extension**, select a successful run, and download the `code-practice-<version>.vsix` artifact.
+2. In desktop VS Code, choose **Extensions → … → Install from VSIX…** and select the file. The extension requires VS Code 1.146 or later.
+3. Open `.vscode/practice.code-workspace` from this repo. Extract each new problem folder directly into `problems/` and select it under **Explorer → Practice**. Run the checks documented in that problem's README using the path of your editable solution.
 
-For example if there is an image subfolder under your extension project workspace:
+For development, open the repo folder in VS Code, run `npm ci`, and press **F5** to launch the extension in a separate development window.
 
-\!\[feature X\]\(images/feature-x.png\)
+## GitHub builds
 
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
+Pushes to `main` that change extension source, package metadata, or packaging files trigger the build. If the push already changes the version in `package.json`, the workflow uses that version. Otherwise it increments the patch version, builds the VSIX, and commits the updated `package.json` and `package-lock.json`. To supply your own version, update both files with `npm version <version> --no-git-tag-version` before pushing.
 
-## Requirements
+The automatic version commit uses GitHub's Actions token and requires permission to push to `main`. If branch rules require a pull request, include the version change in that pull request. Problem packs are distributed through the repo, and the VSIX contains the extension.
 
-If you have any requirements or dependencies, add a section describing those and how to install and configure them.
+## Example prompt for a scheduled agent
 
-## Extension Settings
+````text
+Create one original coding interview practice problem per run. Deliver a downloadable ZIP containing one problem folder that I can extract directly into the problems/ folder of my VS Code Code Practice repo.
 
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
+Rotate through logic puzzles, arrays, linked lists, sets, maps, hashing, graphs, backend and API behavior, database queries, frontend state and interactions, and systems design. Vary the difficulty and choose a meaningful constraint, tradeoff, or edge case. Avoid recognizable rewrites of common coding-platform problems. Check previous packs for duplicates when you have access to them. If you can verify a similarity to a question used by a major company, briefly describe it and cite the source.
 
-For example:
+Rotate between Python and JavaScript, which the extension currently opens. For example, model an API with request-handling functions, a frontend interaction with state transitions, or a system with a small simulation. Add TypeScript, C++, SQL, full Node apps, and React when you can verify the repo supports the corresponding starter and checker.
 
-This extension contributes the following settings:
+Use a unique kebab-case ID. The folder name and manifest ID must match. Include these files.
 
-* `myExtension.enable`: Enable/disable this extension.
-* `myExtension.thing`: Set to `blah` to do something.
+<problem-id>/
+  problem.json
+  README.md
+  starter/python/solution.py           # Python pack
+  check.py                            # Python pack
+  starter/javascript/solution.cjs      # JavaScript pack
+  test.cjs                            # JavaScript pack
+  bench.cjs                           # JavaScript pack
+  spoilers/optimal-solution.md
 
-## Known Issues
+Include the starter and checks for your chosen language. Follow this manifest shape and replace the example fields.
 
-Calling out known issues can help limit users opening duplicate issues against your extension.
+{
+  "schemaVersion": 1,
+  "id": "example-problem-id",
+  "title": "Example Problem Title",
+  "revision": 1,
+  "tags": ["maps", "backend"],
+  "profiles": {
+    "python": {
+      "runner": "python-function",
+      "starter": "starter/python/solution.py",
+      "entryPoint": "solve"
+    }
+  }
+}
 
-## Release Notes
+For JavaScript use the profile key "javascript", runner "node-function", and starter "starter/javascript/solution.cjs". Export the entry point from the CommonJS module. The entryPoint must match the starter's function or class name.
 
-Users appreciate release notes as you update your extension.
+- In README.md, include the title, summary, task, constraints, entry-point contract, and at least two complete input/output examples, including an edge case. Define input-size variables and give target time and auxiliary space complexity or a measurable performance budget appropriate for the task. Specify ordering and mutation rules when relevant.
+- Include signatures, required types or structures, and any imports in the starter. Leave the implementation for me.
+- The extension saves an editable copy outside the problem folder. For Python, use `python check.py --solution "<path to my solution.py>"` for correctness and the same command with --benchmark for performance. For JavaScript, make test.cjs and bench.cjs load my saved file from the PRACTICE_SOLUTION environment variable, then document `node --test test.cjs` and `node bench.cjs`. Explain how to copy the path of the editable solution tab.
+- Test the examples and additional edge cases. Report expected versus actual output on failure. Benchmark deterministic inputs at several sizes, report repeated-run timing and a clearly labeled memory measurement, and explain what each measurement includes. Keep observed growth separate from the theoretical complexity target. Prefer the standard library.
+- Keep the checker independent of the reference implementation. If you can run code, verify that a correct implementation passes and an incorrect one fails before shipping. Say briefly what you verified.
 
-### 1.0.0
+Put the full reference implementation, correctness reasoning, complexity, and tradeoffs in spoilers/optimal-solution.md. Justify optimality when you can establish a lower bound or another appropriate argument. Otherwise describe it as the recommended solution.
 
-Initial release of ...
+Start the spoiler file with this message.
 
-### 1.0.1
+> **Stop before reading.** Write down your approach, run the tests, and try a benchmark first. If you're stuck, record where your reasoning breaks down. Open this file when you're ready to compare or review your work.
 
-Fixed issue #.
+Keep the reference approach and code out of the prompt, starter, checker, and delivery message. In the delivery message, give the title, difficulty, tags, download, and brief verification status. If you cannot attach a ZIP, provide the folder tree and file contents, with the spoiler file last after an explicit warning.
 
-### 1.1.0
-
-Added features X, Y, and Z.
-
----
-
-## Following extension guidelines
-
-Ensure that you've read through the extensions guidelines and follow the best practices for creating your extension.
-
-* [Extension Guidelines](https://code.visualstudio.com/api/references/extension-guidelines)
-
-## Working with Markdown
-
-You can author your README using Visual Studio Code. Here are some useful editor keyboard shortcuts:
-
-* Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux).
-* Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux).
-* Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets.
-
-## For more information
-
-* [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
-* [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
-
-**Enjoy!**
+If I ask for coaching, work through my reasoning with me. Point out incorrect assumptions or counterexamples and help me evaluate time and space costs. Keep the full answer in the optional spoiler file.
+````
