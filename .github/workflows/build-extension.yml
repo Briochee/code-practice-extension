@@ -110,10 +110,49 @@ jobs:
           git rebase FETCH_HEAD
           git push origin "HEAD:$GITHUB_REF"
 
-      - name: Upload installable extension
+      - name: Publish VSIX to GitHub Releases
         if: steps.persist.outputs.superseded != 'true'
-        uses: actions/upload-artifact@v7
-        with:
-          path: ${{ runner.temp }}/code-practice-${{ steps.version.outputs.version }}.vsix
-          archive: false
-          if-no-files-found: error
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          asset_name="code-practice-$VERSION.vsix"
+          asset="$RUNNER_TEMP/$asset_name"
+          commit="$(git rev-parse HEAD)"
+          test -s "$asset"
+
+          release="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets,isDraft 2>/dev/null || true)"
+          has_asset=false
+          is_draft=false
+          if [[ -n "$release" ]]; then
+            has_asset="$(jq -r --arg name "$asset_name" 'any(.assets[]; .name == $name)' <<< "$release")"
+            is_draft="$(jq -r '.isDraft' <<< "$release")"
+            if [[ "$has_asset" == true && "$is_draft" == false ]]; then
+              echo "::notice::$asset_name is already available on GitHub Releases."
+              exit 0
+            fi
+          fi
+
+          gh auth setup-git --hostname "${GITHUB_SERVER_URL#https://}"
+          if git ls-remote --exit-code origin "refs/tags/$tag" >/dev/null; then
+            git fetch --no-tags origin "refs/tags/$tag"
+            if [[ "$(git rev-parse 'FETCH_HEAD^{commit}')" != "$commit" ]]; then
+              echo "::error::Tag $tag points to a different commit. Use a new extension version."
+              exit 1
+            fi
+          else
+            git push origin "$commit:refs/tags/$tag"
+          fi
+
+          if [[ -z "$release" ]]; then
+            gh release create "$tag" "$asset" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+          else
+            if [[ "$has_asset" == false ]]; then
+              gh release upload "$tag" "$asset" --repo "$GITHUB_REPOSITORY"
+            fi
+            if [[ "$is_draft" == true ]]; then
+              gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false
+            fi
+          fi

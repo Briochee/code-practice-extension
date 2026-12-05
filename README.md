@@ -4,7 +4,7 @@ Open coding problems from the **Practice** section of VS Code's Explorer. The ex
 
 ## Install and use
 
-1. In GitHub, open **Actions → Build extension**, select a successful run, and download the `code-practice-<version>.vsix` artifact.
+1. In GitHub, open **Releases**, select a version, and download `code-practice-<version>.vsix` under **Assets**.
 2. In desktop VS Code, choose **Extensions → … → Install from VSIX…** and select the file. The extension requires VS Code 1.146 or later.
 3. Open `.vscode/practice.code-workspace` from this repo. Extract each new problem folder directly into `problems/` and select it under **Explorer → Practice**. Run the checks documented in that problem's README using the path of your editable solution.
 
@@ -12,7 +12,7 @@ For development, open the repo folder in VS Code, run `npm ci`, and press **F5**
 
 ## GitHub builds
 
-Pushes to `main` that change extension source, package metadata, or packaging files trigger the build. If the push already changes the version in `package.json`, the workflow uses that version. Otherwise it increments the patch version, builds the VSIX, and commits the updated `package.json` and `package-lock.json`. To supply your own version, update both files with `npm version <version> --no-git-tag-version` before pushing.
+Pushes to `main` that change extension source, package metadata, or packaging files trigger the build. If the push already changes the version in `package.json`, the workflow uses that version. Otherwise it increments the patch version, builds the VSIX, and commits the updated `package.json` and `package-lock.json`. The workflow attaches the VSIX to a GitHub Release tagged `v<version>`. To supply your own version, update both files with `npm version <version> --no-git-tag-version` before pushing.
 
 The automatic version commit uses GitHub's Actions token and requires permission to push to `main`. If branch rules require a pull request, include the version change in that pull request. Problem packs are distributed through the repo, and the VSIX contains the extension.
 
