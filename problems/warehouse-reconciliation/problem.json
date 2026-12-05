@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "warehouse-reconciliation",
+  "title": "Warehouse Reconciliation",
+  "revision": 1,
+  "tags": ["maps", "event-processing"],
+  "profiles": {
+    "python": {
+      "runner": "python-function",
+      "starter": "starter/python/solution.py",
+      "entryPoint": "first_discrepancies"
+    }
+  }
+}

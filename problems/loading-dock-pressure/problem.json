@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "loading-dock-pressure",
+  "title": "Loading Dock Pressure",
+  "revision": 1,
+  "tags": ["range-updates", "data-structures", "backend"],
+  "profiles": {
+    "javascript": {
+      "runner": "node-function",
+      "starter": "starter/javascript/solution.cjs",
+      "entryPoint": "trackDockPressure"
+    }
+  }
+}
