@@ -2,7 +2,7 @@
   "name": "code-practice",
   "displayName": "code-practice",
   "description": "modular workspace for solving unique coding problems via vs code extension",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "engines": {
     "vscode": "^1.146.0"
   },
@@ -11,7 +11,9 @@
   ],
   "activationEvents": [],
   "main": "./out/extension.js",
-  "extensionKind": ["ui"],
+  "extensionKind": [
+    "ui"
+  ],
   "contributes": {
     "views": {
       "explorer": [
