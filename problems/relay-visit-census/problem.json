@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "relay-visit-census",
+  "title": "Relay Visit Census",
+  "revision": 1,
+  "tags": [
+    "graphs",
+    "functional graphs",
+    "aggregation"
+  ],
+  "profiles": {
+    "python": {
+      "runner": "python-function",
+      "starter": "starter/python/solution.py",
+      "entryPoint": "solve"
+    }
+  }
+}
