@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "review-queue-checkboxes",
+  "title": "Review Queue Checkboxes",
+  "revision": 1,
+  "tags": [
+    "frontend state",
+    "arrays",
+    "maps",
+    "optimistic updates"
+  ],
+  "profiles": {
+    "python": {
+      "runner": "python-function",
+      "starter": "starter/python/solution.py",
+      "entryPoint": "solve"
+    }
+  }
+}
