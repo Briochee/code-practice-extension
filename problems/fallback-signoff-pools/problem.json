@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "fallback-signoff-pools",
+  "title": "Fallback Signoff Pools",
+  "revision": 1,
+  "tags": ["graphs", "queues", "dependency propagation"],
+  "profiles": {
+    "python": {
+      "runner": "python-function",
+      "starter": "starter/python/solution.py",
+      "entryPoint": "solve"
+    }
+  }
+}
