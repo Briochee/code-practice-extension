@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "retry-receipts-for-conditional-writes",
+  "title": "Retry Receipts for Conditional Writes",
+  "revision": 1,
+  "tags": ["api", "idempotency", "caching"],
+  "profiles": {
+    "python": {
+      "runner": "python-function",
+      "starter": "starter/python/solution.py",
+      "entryPoint": "solve"
+    }
+  }
+}
