@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "recurring-badge-rosters",
+  "title": "Recurring Badge Rosters",
+  "revision": 1,
+  "tags": [
+    "sets",
+    "hashing",
+    "persistent-data-structures"
+  ],
+  "profiles": {
+    "python": {
+      "runner": "python-function",
+      "starter": "starter/python/solution.py",
+      "entryPoint": "solve"
+    }
+  }
+}
