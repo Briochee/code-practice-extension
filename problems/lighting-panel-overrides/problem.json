@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "lighting-panel-overrides",
+  "title": "Lighting Panel Overrides",
+  "revision": 1,
+  "tags": [
+    "graphs",
+    "union-find",
+    "online-processing"
+  ],
+  "profiles": {
+    "python": {
+      "runner": "python-function",
+      "starter": "starter/python/solution.py",
+      "entryPoint": "solve"
+    }
+  }
+}
