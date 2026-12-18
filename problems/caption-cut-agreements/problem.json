@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "caption-cut-agreements",
+  "title": "Caption Cut Agreements",
+  "revision": 1,
+  "tags": [
+    "sorting",
+    "intervals",
+    "sets"
+  ],
+  "profiles": {
+    "python": {
+      "runner": "python-function",
+      "starter": "starter/python/solution.py",
+      "entryPoint": "solve"
+    }
+  }
+}
