@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "palette-scope-exports",
+  "title": "Palette Scope Exports",
+  "revision": 1,
+  "tags": ["maps", "stacks", "frontend-state"],
+  "profiles": {
+    "python": {
+      "runner": "python-function",
+      "starter": "starter/python/solution.py",
+      "entryPoint": "solve"
+    }
+  }
+}
