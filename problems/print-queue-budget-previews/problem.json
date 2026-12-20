@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "print-queue-budget-previews",
+  "title": "Print Queue Budget Previews",
+  "revision": 1,
+  "tags": [
+    "arrays",
+    "maps",
+    "systems"
+  ],
+  "profiles": {
+    "python": {
+      "runner": "python-function",
+      "starter": "starter/python/solution.py",
+      "entryPoint": "solve"
+    }
+  }
+}
