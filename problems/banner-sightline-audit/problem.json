@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "banner-sightline-audit",
+  "title": "Banner Sightline Audit",
+  "revision": 1,
+  "tags": [
+    "arrays",
+    "ordering",
+    "data structures"
+  ],
+  "profiles": {
+    "python": {
+      "runner": "python-function",
+      "starter": "starter/python/solution.py",
+      "entryPoint": "solve"
+    }
+  }
+}
