@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "balanced-crate-cuts",
+  "title": "Balanced Crate Cuts",
+  "revision": 1,
+  "tags": ["arrays", "maps", "counting"],
+  "profiles": {
+    "python": {
+      "runner": "python-function",
+      "starter": "starter/python/solution.py",
+      "entryPoint": "solve"
+    }
+  }
+}
